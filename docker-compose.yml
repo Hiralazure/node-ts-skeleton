@@ -1,0 +1,14 @@
+services:
+  postgresdb:
+    image: postgres:17
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: chaicode
+    volumes:
+      - "postgres_data:/var/lib/postgressql/data"
+
+volumes: 
+  postgres_data:
