@@ -1,10 +1,11 @@
 import express from "express";
 import type { Express } from "express";
+import { authRouter } from "./auth/routes";
 
 export function createApplication(): Express {
   const app = express();
-  app.get("/hello", (req, res) => {
-    return res.json({ message: "Welcom to my first Ts project" });
-  });
+  app.use(express.json());
+  app.use("/auth", authRouter);
+
   return app;
 }
