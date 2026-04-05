@@ -4,7 +4,7 @@ import { db } from "../../db";
 import { usersTable } from "../../db/schema";
 import { eq } from "drizzle-orm";
 import { createHmac, randomBytes } from "node:crypto";
-import { createUserToken } from "./utils/token";
+import { createUserToken, UserTokenPayLoad } from "./utils/token";
 class AuthencationController {
   public async handleSignup(req: Request, res: Response) {
     const validationResult = await signupPayloadModel.safeDecodeAsync(req.body);
@@ -21,7 +21,6 @@ class AuthencationController {
     if (usersEmailResult.length > 0) {
       return res.status(400).json({
         message: `User with email ${email} already exist`,
-        error: validationResult.error,
       });
     }
     const salt = randomBytes(32).toString("hex");
@@ -43,7 +42,7 @@ class AuthencationController {
   }
   public async handleSignin(req: Request, res: Response) {
     const validationResult = await signinPayloadModel.safeParseAsync(req.body);
-    if (validationResult.error)
+    if (!validationResult.success)
       return res.status(400).json({
         message: "Body Validation failed",
         error: validationResult.error.issues,
@@ -64,8 +63,21 @@ class AuthencationController {
       return res
         .status(400)
         .json({ message: "User email or pass word is incorrect" });
-    const token = createUserToken({id:userSelect.id})
-    return res.status(200).json({ message: "sign successfully", token});
+    const token = createUserToken({ id: userSelect.id });
+    return res.status(200).json({ message: "sign successfully", token });
+  }
+
+  public async handleMe(req: Request, res: Response) {
+    //@ts-ignore
+    const { id } = req.user! as UserTokenPayLoad;
+    const [userResult] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.id, id));
+    return res.json({
+      email: userResult?.email,
+    });
   }
 }
+
 export default AuthencationController;
