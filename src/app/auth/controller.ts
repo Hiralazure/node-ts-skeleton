@@ -4,6 +4,7 @@ import { db } from "../../db";
 import { usersTable } from "../../db/schema";
 import { eq } from "drizzle-orm";
 import { createHmac, randomBytes } from "node:crypto";
+import { createUserToken } from "./utils/token";
 class AuthencationController {
   public async handleSignup(req: Request, res: Response) {
     const validationResult = await signupPayloadModel.safeDecodeAsync(req.body);
@@ -63,8 +64,8 @@ class AuthencationController {
       return res
         .status(400)
         .json({ message: "User email or pass word is incorrect" });
-    //todo:generate token
-    return res.status(200).json({ message: "sign successfully", token: "1" });
+    const token = createUserToken({id:userSelect.id})
+    return res.status(200).json({ message: "sign successfully", token});
   }
 }
 export default AuthencationController;
